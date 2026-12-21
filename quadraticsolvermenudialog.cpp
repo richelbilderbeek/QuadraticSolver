@@ -1,16 +1,12 @@
 #include "quadraticsolvermenudialog.h"
 
+#include <iostream>
+
 #include "quadraticsolvermaindialog.h"
 
-int ribi::QuadraticSolverMenuDialog::ExecuteSpecific(const std::vector<std::string>& argv) noexcept
+int ribi::QuadraticSolverMenuDialog::ExecuteSpecific(const std::vector<std::string>&) noexcept
 {
-  const int argc = static_cast<int>(argv.size());
-  if (argc > 0)
-  {
-    QuadraticSolverMainDialog d;
-    d.Execute();
-    return 0;
-  }
+  QuadraticSolverMainDialog().Execute(std::cin, std::cout);
   return 0;
 }
 

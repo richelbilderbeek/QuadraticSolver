@@ -1,6 +1,7 @@
 #ifndef QUADRATICSOLVERMAINDIALOG_H
 #define QUADRATICSOLVERMAINDIALOG_H
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -10,7 +11,9 @@ struct QuadraticSolverMainDialog
 {
   QuadraticSolverMainDialog();
 
-  void Execute() const noexcept;
+  ///Asks the user for the coefficients and shows the solutions,
+  ///until the user quits or there is no more input
+  void Execute(std::istream& is, std::ostream& os) const noexcept;
 
   ///Calculates all solutions from the quadratic equation,
   ///y = a.x.x + b.x + c
@@ -19,14 +22,9 @@ struct QuadraticSolverMainDialog
     const double a, const double b, const double c);
 
   private:
-  //From http://www.richelbilderbeek.nl/CppAskUserForString.htm
-  static std::string AskUserForString() noexcept;
-
-  //From http://www.richelbilderbeek.nl/CppAskUserForDouble.htm
-  static double AskUserForDouble() noexcept;
-
-  //From http://www.richelbilderbeek.nl/CppIsDouble.htm
-  static bool IsDouble(const std::string& s) noexcept;
+  ///Read lines until one starts with a number.
+  ///Returns false if there is no more input
+  static bool AskUserForDouble(std::istream& is, double& value) noexcept;
 };
 
 } //~namespace ribi

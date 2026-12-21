@@ -8,7 +8,6 @@
 #include <iterator>
 #include <sstream>
 
-#include <boost/lexical_cast.hpp>
 
 #pragma GCC diagnostic pop
 
@@ -17,51 +16,41 @@ ribi::QuadraticSolverMainDialog::QuadraticSolverMainDialog()
 
 }
 
-std::string ribi::QuadraticSolverMainDialog::AskUserForString() noexcept
+bool ribi::QuadraticSolverMainDialog::AskUserForDouble(std::istream& is, double& value) noexcept
 {
   std::string s;
-  std::getline(std::cin,s);
-  return s;
-}
-
-double ribi::QuadraticSolverMainDialog::AskUserForDouble() noexcept
-{
-  while (1)
+  while (std::getline(is, s))
   {
-    const std::string s = AskUserForString();
-    if (IsDouble(s)==false) continue;
-    return boost::lexical_cast<double>(s);
+    std::istringstream i(s);
+    if (i >> value) return true;
   }
+  return false;
 }
 
-void ribi::QuadraticSolverMainDialog::Execute() const noexcept
+void ribi::QuadraticSolverMainDialog::Execute(std::istream& is, std::ostream& os) const noexcept
 {
   while (1)
   {
-    std::cout << "Please enter a value for a" << std::endl;
-    const double a = AskUserForDouble();
-    std::cout << "Please enter a value for b" << std::endl;
-    const double b = AskUserForDouble();
-    std::cout << "Please enter a value for c" << std::endl;
-    const double c = AskUserForDouble();
-    std::cout << "Solutions of this quadratic equations are:" << std::endl;
+    double a = 0.0;
+    double b = 0.0;
+    double c = 0.0;
+    os << "Please enter a value for a" << std::endl;
+    if (!AskUserForDouble(is, a)) return;
+    os << "Please enter a value for b" << std::endl;
+    if (!AskUserForDouble(is, b)) return;
+    os << "Please enter a value for c" << std::endl;
+    if (!AskUserForDouble(is, c)) return;
+    os << "Solutions of this quadratic equations are:" << std::endl;
     const std::vector<double> v = ribi::QuadraticSolverMainDialog::SolveQuadratic(a,b,c);
-    std::copy(v.begin(),v.end(),std::ostream_iterator<double>(std::cout," "));
-    if (v.empty()==true)
-      std::cout << "None..." << std::endl;
+    std::copy(v.begin(),v.end(),std::ostream_iterator<double>(os," "));
+    if (v.empty())
+      os << "None..." << std::endl;
     else
-      std::cout << std::endl;
-    std::cout << "Type 'q' to quit, anything else to continue." << std::endl;
-    const std::string quit = AskUserForString();
-    if (quit == "q" || quit == "Q") break;
+      os << std::endl;
+    os << "Type 'q' to quit, anything else to continue." << std::endl;
+    std::string quit;
+    if (!std::getline(is, quit) || quit == "q" || quit == "Q") return;
   }
-}
-
-bool ribi::QuadraticSolverMainDialog::IsDouble(const std::string& s) noexcept
-{
-  std::istringstream i(s);
-  double temp;
-  return ( (i >> temp) ? true : false );
 }
 
 const std::vector<double> ribi::QuadraticSolverMainDialog::SolveQuadratic(
